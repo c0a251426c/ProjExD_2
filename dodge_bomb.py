@@ -61,6 +61,21 @@ def gameover(screen: pg.Surface) -> None:
 
     return None
 
+def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
+    """
+    爆弾の大きさと加速度のリストを作成
+
+    戻り値:
+        bb_imgs (list[pg.Surface]): 半径が1~10倍の爆弾Surfaceのリスト
+        bb_accs (list[int]): 加速度1~10のリスト
+    """
+    bb_imgs = [] # 爆弾の拡大用の空のリストを作成
+    for r in range(1,11): # 1~10段階
+        bb_img = pg.Surface((20*r, 20*r)) # 画像Surfaceの拡大
+        pg.draw.circle(bb_img, (255, 0, 0), (10*r, 10*r), 10*r) # 段階による爆弾の画像拡大
+        bb_imgs.append(bb_img) # 拡大したものをリストに追加
+    bb_accs = [a for a in range(1,11)] # 加速度のリストの作成
+    return bb_imgs, bb_accs # 爆弾Surfaceと加速度のリストを返す
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
@@ -77,11 +92,21 @@ def main():
     vx, vy = +5, +5
     clock = pg.time.Clock()
     tmr = 0
+
+    bb_imgs, bb_accs = init_bb_imgs() # 演習2用
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT: 
                 return
-            
+        
+        idx = min(tmr //500, 9) # 時間経過による段階の切り替え(10s)
+        avx = vx * bb_accs[idx] # 時間経過による速度の上昇
+        avy = vy * bb_accs[idx]
+        bb_img = bb_imgs[idx] # 時間経過による爆弾の拡大
+        bb_rct.width = bb_img.get_width() # Rectのサイズを更新する
+        bb_rct.height = bb_img.get_height()
+
         if kk_rct.colliderect(bb_rct): #こうかとんと爆弾の衝突判定
             gameover(screen)
             return # ゲームオーバーの意味でmain関数から出る
@@ -106,7 +131,7 @@ def main():
             kk_rct.move_ip(-sum_mv[0], -sum_mv[1])
 
         screen.blit(kk_img, kk_rct)
-        bb_rct.move_ip(vx, vy) #爆弾を移動させる
+        bb_rct.move_ip(avx, avy) #爆弾を移動させる
         yoko, tate = check_bound(bb_rct)
         if not yoko: #横方向の判定
             vx *= -1
