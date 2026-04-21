@@ -15,6 +15,7 @@ DELTA = {
     pg.K_RIGHT : (5,0), #右
 }
 
+
 def check_bound(rct: pg.rect) -> tuple[bool, bool]:
     """
     引数で与えられたRectが画面内か画面外かを判定する関数
@@ -28,6 +29,7 @@ def check_bound(rct: pg.rect) -> tuple[bool, bool]:
     if rct.top < 0 or HEIGHT < rct.bottom: #縦方向判定
         tate = False
     return yoko, tate
+
 
 def gameover(screen: pg.Surface) -> None:
     """
@@ -61,6 +63,7 @@ def gameover(screen: pg.Surface) -> None:
 
     return None
 
+
 def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
     """
     爆弾の大きさと加速度のリストを作成
@@ -76,6 +79,8 @@ def init_bb_imgs() -> tuple[list[pg.Surface], list[int]]:
         bb_imgs.append(bb_img) # 拡大したものをリストに追加
     bb_accs = [a for a in range(1,11)] # 加速度のリストの作成
     return bb_imgs, bb_accs # 爆弾Surfaceと加速度のリストを返す
+
+
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
     screen = pg.display.set_mode((WIDTH, HEIGHT))
