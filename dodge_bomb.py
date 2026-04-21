@@ -1,5 +1,6 @@
 import os
 import sys
+import time
 import random
 import pygame as pg
 
@@ -27,8 +28,38 @@ def check_bound(rct: pg.rect) -> tuple[bool, bool]:
     if rct.top < 0 or HEIGHT < rct.bottom: #縦方向判定
         tate = False
     return yoko, tate
-    
 
+def gameover(screen: pg.Surface) -> None:
+    """
+    ゲームオーバー画面の表示
+    黒い半透明の背景を描画し、中央に「GameOver」の文字と泣いているこうかとんを表示
+    五秒間停止してから処理を終了
+
+    引数:screen (pg.Surface): 描画先の画面 Surface
+    """
+    black_img = pg.Surface((WIDTH,HEIGHT)) # 画面全体と同じ大きさの長方形Surfaceを作成する
+    black_img.fill((0,0,0)) # 作成したSurfaceを黒くする
+    black_img.set_alpha(200) # 透明度を変える
+    fonto = pg.font.Font(None, 80) # フォントサイズ80の文字Surfaceを作成
+    txt = fonto.render("GameOver",True,(255,255,255)) # 白文字のGameOverの文字を作成
+    txt_rct = txt.get_rect() # TextのRectを作成
+    txt_rct.center = (WIDTH // 2,HEIGHT // 2 -50) # 中央に配置する
+    black_img.blit(txt,txt_rct) # 文字を黒画面に表示
+    kk2_img = pg.image.load("fig/8.png") #ないているこうかとん画像をload
+    kk2_img = pg.transform.rotozoom(kk2_img,0,1.0) # こうかとんの倍率いじる用
+    kk_left_rct = kk2_img.get_rect() # 文字の横に配置する画像のRectを取得
+    kk_right_rct = kk2_img.get_rect()
+    kk_left_rct.centery = txt_rct.centery # こうかとん画像の縦方向の中心位置をテキストの中心と同じ高さに揃える
+    kk_right_rct.centery = txt_rct.centery
+    kk_left_rct.right = txt_rct.centerx -200 #中心からの距離を左に200ずらす
+    kk_right_rct.left = txt_rct.centerx +200 #中心からの距離を右に200ずらす
+    black_img.blit(kk2_img,kk_left_rct) # 画像を表示
+    black_img.blit(kk2_img,kk_right_rct)
+    screen.blit(black_img, (0, 0))
+    pg.display.update()
+    time.sleep(5)
+
+    return None
 
 def main():
     pg.display.set_caption("逃げろ！こうかとん")
@@ -52,7 +83,7 @@ def main():
                 return
             
         if kk_rct.colliderect(bb_rct): #こうかとんと爆弾の衝突判定
-            print("ゲームオーバー")
+            gameover(screen)
             return # ゲームオーバーの意味でmain関数から出る
         screen.blit(bg_img, [0, 0]) 
 
